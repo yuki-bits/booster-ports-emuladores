@@ -705,7 +705,7 @@ static int writef(const char*path,const char*val){
  struct sigaction ign,old;
  memset(&ign,0,sizeof ign);ign.sa_handler=SIG_IGN;sigemptyset(&ign.sa_mask);
  sigaction(SIGPIPE,&ign,&old);
- char buf[300];int len=snprintf(buf,sizeof buf,"%s\\n",val);
+ char buf[300];int len=snprintf(buf,sizeof buf,"%s\n",val);
  int sent=0;
  while(sent<len){ssize_t n=write(pfd[1],buf+sent,(size_t)(len-sent));if(n<0&&errno==EINTR)continue;if(n<=0)break;sent+=(int)n;}
  close(pfd[1]);
