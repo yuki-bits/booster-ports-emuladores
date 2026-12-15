@@ -1,110 +1,144 @@
 # Booster Ports / Emuladores
 
-**Versão estável:** v1.0  
-**Beta pública:** Beta 1 (recursos avançados em teste)
+<p align="center">
+  <strong>Uma central de ajustes e monitoramento para portáteis Linux.</strong><br>
+  Desenvolvido por <strong>YUKI BITS</strong>
+</p>
 
-Criado e idealizado por **YUKI BITS**.
+<p align="center">
+  <a href="https://yuki-bits.github.io/booster-ports-emuladores/"><strong>🌐 ACESSAR O SITE OFICIAL</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/yuki-bits/booster-ports-emuladores/releases">Downloads</a>
+  &nbsp;·&nbsp;
+  <a href="docs/tutorial.md">Tutorial</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/yuki-bits/booster-ports-emuladores/issues">Suporte</a>
+</p>
 
-Booster Ports / Emuladores é um aplicativo de desempenho para portáteis Linux
-(Anbernic H700, R36S e clones compatíveis) que executam Knulli, muOS, ArkOS ou
-dArkOS. Ele reúne em um único lugar ajustes de CPU, GPU, memória, cartão SD,
-serviços e resposta do sistema — com modos em escada sem conflito, interface
-simples e avançada, teste de FPS por modo, detecção de aparelho/SoC/SO,
-relatório do que foi aplicado e lógica para não reaplicar o que já estiver
-otimizado.
+<p align="center">
+  <img src="https://img.shields.io/badge/vers%C3%A3o-est%C3%A1vel%20v1.0-2ea44f" alt="Versão estável v1.0">
+  <img src="https://img.shields.io/badge/licen%C3%A7a-MIT-blue" alt="Licença MIT">
+  <img src="https://img.shields.io/badge/plataforma-Linux%20port%C3%A1til-7b68ee" alt="Linux portátil">
+</p>
 
-## Download e instalação
+---
 
-1. Baixe o pacote da release **v1.0** (estável) ou da **Beta 1** (teste).
-2. Extraia o conteúdo na pasta `ports` do cartão:
-   - Knulli: `/userdata/roms/ports`
-   - ArkOS/dArkOS: `/roms/ports`
-3. Se já existir uma versão anterior, remova a pasta `boostports` antes de instalar.
-4. Abra **Boost Ports** no menu Ports. Não é necessário compilar.
+## Visão geral
 
-## Primeira execução
+O **Booster Ports / Emuladores** reúne ferramentas de ajuste, diagnóstico e monitoramento de desempenho em uma interface organizada. O projeto foi desenvolvido para portáteis Linux compatíveis e oferece níveis progressivos de configuração, explicações sobre os ajustes e registros das ações realizadas.
 
-Na primeira abertura, selecione o idioma (Português do Brasil, English, Español,
-Русский) e o tipo de interface:
+O objetivo é facilitar o controle do sistema sem recorrer a alterações de baixo nível não suportadas pelo próprio aparelho.
 
-- **Simples**: botões de ativação por modo, descrição objetiva e teste de FPS por modo.
-- **Avançada**: menus completos por páginas (segura, média, perigosa, Diablo e
-  configuração), com explicação e estimativa de ganho antes de aplicar cada item.
+## Versões disponíveis
 
-As duas interfaces usam o mesmo perfil. Uma alteração feita no modo simples
-é refletida no modo avançado e vice-versa, sem reaplicação desnecessária. A
-interface pode ser alterada depois em Configuração do App.
-
-## Modos
-
-| Modo | Descrição | Ganho típico |
+| Versão | Canal | Indicação |
 |---|---|---|
-| Leve | Conjunto seguro: CPU/GPU em performance dentro do teto, memória/ZRAM, RAM automática, SD/IO, resposta e modo jogo | 0–2% FPS, maior estabilidade |
-| Médio | Leve + perfil global, IRQ em núcleos específicos, modo jogo extra e ajustes médios de CPU/GPU/memória/SD | 0–3% FPS, menos engasgos |
-| Pesado | Médio + CPU/GPU liberados até o maior passo da tabela do sistema e GPU travada no máximo | 5–10% em jogos limitados por CPU |
-| Diablo | Pesado + CPU sem dormir, buffer de áudio menor, modo avião e extras, aplicados item a item com validação | 0–3% acima do pesado, maior consumo térmico/bateria |
+| **v1.0** | Estável | Recomendada para uso normal |
+| **Beta 1** | Testes | Recursos avançados em avaliação |
 
-O projeto inclui **156 opções** no total: 46 itens de menu e 111 ajustes
-embutidos de CPU/GPU/memória/SD aplicados em escada (leve ⊂ médio ⊂ pesado ⊂
-diablo). Quando o sistema não expõe um recurso, ele é registrado como
-indisponível no log. Lista completa em [docs/funcoes.md](docs/funcoes.md) e em
-`docs/funcoes.xlsx`.
+**[Acessar downloads e versões](https://github.com/yuki-bits/booster-ports-emuladores/releases)**
 
-## Diferenciais
+## Compatibilidade
 
-- Modos curados aplicados item a item, evitando conflitos.
-- Não reaplica ajustes que já estejam otimizados.
-- Swappiness adaptativo conforme RAM livre, zram e uso de swap.
-- Gerenciamento automático de RAM apenas sob pressão real de memória.
-- Leitura do cartão medida a partir de arquivos existentes para definir readahead.
-- Perfil de jogo com prioridade moderada e núcleos separados de IRQ.
-- Teste de FPS por modo, com temperatura, RAM e variação de quadros.
-- Detecção somente leitura de aparelho, SoC, sistema e tabela real de frequências.
-- Log com rotação e relatório de antes/depois por ação.
-- **DESLIGAR BOOSTER** restaura as alterações em uma única ação.
+O projeto é direcionado a portáteis Linux, incluindo dispositivos com plataformas como:
 
-## Segurança e limites
+- Anbernic com SoC H700;
+- R36S e aparelhos compatíveis;
+- Sistemas Knulli, muOS, ArkOS e dArkOS.
 
-- Não ultrapassa a tabela de frequência do sistema. Não altera voltagem, DTB,
-  kernel ou boot. Overclock acima da tabela não é aplicado.
-- Não pausa Syncthing nem o menu do sistema.
-- Ao sair do aplicativo, os ajustes permanecem ativos para o jogo. Para voltar
-  ao padrão, use **DESLIGAR BOOSTER** na Configuração do App ou reinicie o aparelho.
-- Os ajustes não são persistentes após reinicialização. Exceção: em alguns
-  sistemas, o bloqueio de rede (rfkill/modo avião) pode persistir no boot; abrir
-  o app novamente remove o bloqueio.
-- Se a escrita direta falhar, o app tenta `sudo -n` (sem senha) apenas para
-  gravar o ajuste; se o sistema negar, o item fica indisponível.
-- O ganho pode ser zero quando o aparelho já está no limite ou quando o jogo
-  não é limitado pelo recurso ajustado. Medição de referência em RG35XX-Plus/Knulli:
-  Pesado +9,4% e Diablo +9,9% no teste de FPS do app (CPU de 1512 para 1704 MHz).
-  Resultado válido para esse cenário; não é garantia para todos os aparelhos.
-- Recomenda-se aplicar e testar gradualmente (um modo/item por vez).
+A compatibilidade depende do hardware, firmware e recursos disponibilizados pelo sistema. A presença de um aparelho ou sistema nesta lista não representa garantia de funcionamento de todos os ajustes.
 
-## Logs
+## Recursos principais
 
-- `boostports/boost.log` — log detalhado (rotação acima de 512 KB).
-- `boostports/RELATORIO.txt` — relatório de antes/depois por ação.
+- **Dois estilos de interface:** simples e avançada.
+- **Quatro níveis de ajuste:** Leve, Médio, Pesado e Diablo.
+- **156 opções documentadas:** opções de menu e ajustes de CPU, GPU, memória e armazenamento.
+- **Aplicação progressiva:** cada nível incorpora os ajustes do anterior.
+- **Teste de FPS:** permite comparar o comportamento durante os testes.
+- **Diagnóstico do dispositivo:** identificação somente leitura do aparelho, SoC, sistema e frequências disponíveis.
+- **Gerenciamento de memória:** ações condicionadas à necessidade real do sistema.
+- **Logs e relatórios:** registro do que foi aplicado, recusado ou considerado indisponível.
+- **Restauração:** opção **DESLIGAR BOOSTER** para reverter os ajustes gerenciados pelo aplicativo.
 
-Ao relatar um problema, inclua os dois arquivos e informe modelo/SO do aparelho.
+## Modos de desempenho
+
+| Modo | Perfil |
+|---|---|
+| **Leve** | Ajustes conservadores para resposta e estabilidade. |
+| **Médio** | Amplia os ajustes de CPU, GPU, memória e armazenamento. |
+| **Pesado** | Utiliza limites superiores permitidos pela tabela do sistema. |
+| **Diablo** | Reúne opções avançadas, com maior atenção ao consumo e à temperatura. |
+
+Os resultados variam conforme aparelho, firmware, temperatura, jogo e condições de uso. Os percentuais observados em um dispositivo não devem ser tratados como promessa de ganho em outros modelos.
+
+## Instalação
+
+1. Abra a página de [Releases](https://github.com/yuki-bits/booster-ports-emuladores/releases).
+2. Baixe o pacote da versão desejada.
+3. Extraia a pasta do aplicativo no diretório `ports` do cartão SD:
+   - **Knulli:** `/userdata/roms/ports`
+   - **ArkOS/dArkOS:** `/roms/ports`
+4. Abra o menu **Ports** no aparelho e inicie **Boost Ports**.
+
+Se houver uma instalação anterior, siga as instruções específicas da versão antes de substituí-la.
+
+## Segurança e recomendações
+
+O Booster foi projetado para respeitar os limites expostos pelo sistema:
+
+- Não altera voltagem, DTB, kernel ou boot.
+- Não tenta ultrapassar a tabela de frequências disponibilizada pelo sistema.
+- Não força recursos que o aparelho não oferece; itens indisponíveis são registrados.
+- Alguns ajustes podem elevar consumo de bateria e temperatura.
+- Os ajustes gerenciados não são persistentes após reinicialização, com exceções específicas documentadas para determinados sistemas.
+
+**Recomendação:** comece pelo modo Leve, teste o aparelho e avance gradualmente. Monitore a temperatura e interrompa o uso se notar instabilidade ou aquecimento excessivo. Leia a [documentação de segurança](docs/seguranca.md) antes de utilizar opções avançadas.
+
+## Logs e diagnóstico
+
+Os principais arquivos de diagnóstico ficam na pasta do aplicativo:
+
+- `boostports/boost.log` — registro detalhado das operações.
+- `boostports/RELATORIO.txt` — resumo das alterações antes/depois.
+
+Ao solicitar suporte, informe o modelo do aparelho, o sistema instalado e, quando possível, envie esses dois arquivos.
 
 ## Documentação
 
-- [Tutorial](docs/tutorial.md)
-- [Código-fonte documentado](docs/CODIGO-FONTE.md)
-- [Lista de funções](docs/funcoes.md)
+- [Tutorial de instalação e uso](docs/tutorial.md)
 - [Compatibilidade](docs/compatibilidade.md)
-- [Segurança](docs/seguranca.md)
-- [Compilação](docs/compilar.md)
-- [Arquitetura](docs/arquitetura.md)
+- [Lista completa de funções](docs/funcoes.md)
+- [Segurança e limitações](docs/seguranca.md)
 - [Solução de problemas](docs/troubleshooting.md)
-- [Site](site/index.html) (GitHub Pages)
+- [Arquitetura do projeto](docs/arquitetura.md)
+- [Código-fonte documentado](docs/CODIGO-FONTE.md)
+- [Compilação](docs/compilar.md)
+- [Histórico de alterações](CHANGELOG.md)
+
+## Suporte e contribuição
+
+Encontrou um problema ou deseja contribuir?
+
+- [Reportar um problema](https://github.com/yuki-bits/booster-ports-emuladores/issues)
+- [Diretrizes de contribuição](CONTRIBUTING.md)
+- [Política de segurança](SECURITY.md)
+
+Antes de abrir uma solicitação, consulte a documentação e verifique se o problema já foi relatado.
 
 ## Créditos
 
-- **YUKI BITS** — idealização e criação do projeto.
-- Ferramentas: SDL2, OpenGL ES 2.0, zig cc.
+**YUKI BITS** — idealização, desenvolvimento e manutenção do Booster Ports / Emuladores.
+
+Tecnologias e ferramentas utilizadas incluem SDL2, OpenGL ES 2.0 e zig cc.
 
 ## Licença
 
-MIT — veja [LICENSE](LICENSE).
+Distribuído sob a licença [MIT](LICENSE).
+
+---
+
+<p align="center">
+  <strong>Booster Ports / Emuladores</strong><br>
+  <a href="https://yuki-bits.github.io/booster-ports-emuladores/">Site oficial</a> ·
+  <a href="https://github.com/yuki-bits/booster-ports-emuladores">Repositório GitHub</a>
+</p>
