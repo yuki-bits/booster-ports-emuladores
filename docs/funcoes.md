@@ -1,6 +1,6 @@
 # Todas as funções
 
-156 opções: 46 itens de menu + 111 itens embutidos nos modos.
+157 opções: 46 itens de menu + 111 itens embutidos nos modos.
 
 | Categoria | Função | O que faz | Ganho estimado | Risco |
 |---|---|---|---|---|
