@@ -43,7 +43,7 @@ reaplicaciones innecesarias. La interfaz puede cambiarse después en Configuraci
 | Pesado | Medio + CPU/GPU liberados hasta el máximo paso de la tabla del sistema y GPU bloqueada al máximo | 5–10% en juegos limitados por CPU |
 | Diablo | Pesado + CPU sin dormir, búfer de audio menor, modo avión y extras, aplicados uno por uno con validación | 0–3% sobre Pesado, más calor/batería |
 
-El proyecto incluye **156 opciones** en total: 46 elementos de menú y 111
+El proyecto incluye **157 opciones** en total: 46 elementos de menú y 111
 ajustes integrados de CPU/GPU/memoria/SD aplicados en escalera (leve ⊂ medio ⊂
 pesado ⊂ diablo). Si el sistema no expone un control, se registra como no
 disponible. Lista completa: [docs/funcoes.md](docs/funcoes.md) y `docs/funcoes.xlsx`.
