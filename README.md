@@ -44,7 +44,7 @@ interface pode ser alterada depois em Configuração do App.
 | Pesado | Médio + CPU/GPU liberados até o maior passo da tabela do sistema e GPU travada no máximo | 5–10% em jogos limitados por CPU |
 | Diablo | Pesado + CPU sem dormir, buffer de áudio menor, modo avião e extras, aplicados item a item com validação | 0–3% acima do pesado, maior consumo térmico/bateria |
 
-O projeto inclui **156 opções** no total: 46 itens de menu e 111 ajustes
+O projeto inclui **157 opções** no total: 46 itens de menu e 111 ajustes
 embutidos de CPU/GPU/memória/SD aplicados em escada (leve ⊂ médio ⊂ pesado ⊂
 diablo). Quando o sistema não expõe um recurso, ele é registrado como
 indisponível no log. Lista completa em [docs/funcoes.md](docs/funcoes.md) e em
