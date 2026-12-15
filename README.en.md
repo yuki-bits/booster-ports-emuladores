@@ -43,7 +43,7 @@ Settings.
 | Heavy | Medium + CPU/GPU unlocked to the highest step in the system table and GPU locked at max | 5–10% in CPU-limited games |
 | Diablo | Heavy + CPU no-sleep, smaller audio buffer, airplane mode and extras, applied one by one with validation | 0–3% above Heavy, higher heat/battery use |
 
-The project includes **156 options** total: 46 menu items and 111 built-in
+The project includes **157 options** total: 46 menu items and 111 built-in
 CPU/GPU/memory/SD adjustments applied in steps (light ⊂ medium ⊂ heavy ⊂ diablo).
 When the system does not expose a control, it is reported as unavailable in the
 log. Full list: [docs/funcoes.md](docs/funcoes.md) and `docs/funcoes.xlsx`.
