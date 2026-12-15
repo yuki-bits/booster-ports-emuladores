@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booster Ports / Emuladores — YUKI BITS</title>
+  <meta name="description" content="Ferramenta de desempenho para portáteis Linux (H700/R36S) no Knulli, muOS, ArkOS e dArkOS. Modos Leve, Médio, Pesado e Diablo.">
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0e14; color: #e8ecf4; line-height: 1.55; }
+    main { max-width: 860px; margin: auto; padding: 48px 20px 64px; }
+    img { width: 100%; border-radius: 16px; display: block; }
+    h1 { font-size: 2.4rem; margin: 20px 0 8px; }
+    h2 { margin: 0 0 10px; font-size: 1.25rem; }
+    p { margin: 0 0 12px; }
+    .card { background: #141a26; border: 1px solid #26314a; border-radius: 14px; padding: 20px; margin: 16px 0; }
+    a { color: #7dd87d; }
+    .btn { display: inline-block; background: #1f7a33; color: #fff; padding: 12px 20px; border-radius: 10px; text-decoration: none; margin: 6px 10px 6px 0; font-weight: 600; }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.secondary { background: #2a3448; color: #e8ecf4; }
+    .btn.beta { background: #7a5a1f; }
+    .meta { color: #aab3c5; font-size: 0.95rem; }
+    footer { margin-top: 28px; color: #aab3c5; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="logo.png" alt="Booster Ports / Emuladores">
+    <h1>Booster Ports / Emuladores</h1>
+    <p class="meta">Por <strong>YUKI BITS</strong> · v1.0 estável · Beta 1 pública</p>
+
+    <div class="card">
+      <h2>Sobre</h2>
+      <p>Ferramenta de desempenho para portáteis Linux (Anbernic H700, R36S e clones compatíveis) no Knulli, muOS, ArkOS e dArkOS.</p>
+      <p>Modos Leve, Médio, Pesado e Diablo em escada (sem conflito), interface simples e avançada, 156 opções, teste de FPS por modo e relatório de antes/depois.</p>
+    </div>
+
+    <div class="card">
+      <h2>Download</h2>
+      <p>
+        <a class="btn" href="https://github.com/yuki-bits/booster-ports-emuladores/releases/download/v1.0/Booster-Ports-Emuladores-v1.0.zip">Baixar v1.0 (estável)</a>
+        <a class="btn beta" href="https://github.com/yuki-bits/booster-ports-emuladores/releases/download/beta1/Booster-Ports-Emuladores-beta1.zip">Baixar Beta 1 (teste)</a>
+      </p>
+      <p><a class="btn secondary" href="https://github.com/yuki-bits/booster-ports-emuladores/releases">Ver todas as releases</a></p>
+      <p class="meta">Instalação: extraia o ZIP na pasta <code>ports</code> do cartão e abra <strong>Boost Ports</strong> no menu Ports.</p>
+    </div>
+
+    <div class="card">
+      <h2>Código-fonte e documentação</h2>
+      <p>Documentação do projeto, estrutura do código, módulos, modos, logs e build.</p>
+      <p>
+        <a class="btn secondary" href="codigo-fonte.html">Documentação do código</a>
+        <a class="btn secondary" href="https://github.com/yuki-bits/booster-ports-emuladores">Repositório no GitHub</a>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Segurança</h2>
+      <p>Não ultrapassa a tabela de frequências do sistema. Sem alterações de voltagem, DTB, kernel ou boot. Não pausa Syncthing nem o menu do sistema.</p>
+    </div>
+
+    <footer>
+      <p>Criado por <strong>YUKI BITS</strong>. Ferramentas: SDL2, OpenGL ES 2.0, zig cc. Licença MIT.</p>
+    </footer>
+  </main>
+</body>
+</html>

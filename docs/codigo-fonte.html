@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Código-fonte — Booster Ports / Emuladores</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b0e14;color:#e8ecf4;line-height:1.55}main{max-width:920px;margin:auto;padding:40px 20px 64px}a{color:#7dd87d}code{background:#1a2233;padding:1px 5px;border-radius:5px}pre{background:#111827;border:1px solid #26314a;border-radius:10px;padding:14px;overflow:auto}pre code{background:none;padding:0}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #26314a;padding:8px;text-align:left;vertical-align:top}th{background:#141a26}h1{font-size:2.2rem}h2{margin-top:36px}</style></head>
+<body><main><p><a href="index.html">← Booster Ports / Emuladores</a></p>
+<h1>Código-fonte do Booster Ports / Emuladores</h1>
+<p>Este documento expõe a estrutura completa do código-fonte público. O projeto</p>
+<p>é C11, sem comentários decorativos no fonte: o comportamento está no código,</p>
+<p>nos nomes das funções e nesta documentação.</p>
+<h2>Arquivos</h2>
+<table><thead><tr><th>Arquivo</th><th>Linhas aprox.</th><th>Responsabilidade</th></tr></thead><tbody>
+<tr><td><code>src/main.c</code></td><td>4.600</td><td>Aplicação inteira: interface, idiomas, detecção, ajustes, modos, estado, logs, relatórios, teste FPS, música, daemons e entrada de botões.</td></tr>
+<tr><td><code>src/video.c</code></td><td>420</td><td>Janela SDL2/KMSDRM, contexto OpenGL ES 2.0, resolução dinâmica de símbolos, troca de quadros, saída, vsync e captura de tela.</td></tr>
+<tr><td><code>src/video.h</code></td><td>15</td><td>Interface pública do módulo de vídeo.</td></tr>
+<tr><td><code>src/intro.c</code></td><td>340</td><td>Leitura de PNG sem biblioteca externa, textura da logo e tela inicial.</td></tr>
+<tr><td><code>src/intro.h</code></td><td>5</td><td>Interface pública da intro e do carregador PNG.</td></tr>
+<tr><td><code>src/Boost Ports.sh</code></td><td>—</td><td>Launcher da pasta <code>ports</code>: registra abertura/fechamento, dá permissão de execução ao binário, executa o app e sincroniza o cartão ao sair. Não escreve em boot, DTB, kernel nem <code>gamelist.xml</code>.</td></tr>
+</tbody></table>
+<p>SDL2 e OpenGL ES não são linkados em tempo de compilação: são abertos com</p>
+<p><code>dlopen</code>/<code>dlsym</code> no aparelho. Isso mantém o binário pequeno e compatível com</p>
+<p>sistemas que expõem bibliotecas em caminhos diferentes.</p>
+<h2>Fluxo de execução</h2>
+<ul>
+<li><code>main()</code> identifica a pasta do binário e a pasta de dados.</li>
+<li>Se o processo foi chamado como <code>--ram-daemon</code> ou <code>--perfil-daemon</code>, entra</li>
+<p>   direto no daemon correspondente e não abre interface.</p>
+<li><code>log_init()</code> abre <code>boost.log</code> com rotação acima de 512 KB.</li>
+<li><code>reconcile_state()</code> compara o <code>boot_id</code> salvo com o atual. Depois de</li>
+<p>   reiniciar, remove estado fantasma e desbloqueia rfkill se o bloqueio tiver</p>
+<p>   sido salvo pelo sistema.</p>
+<li><code>lang_load()</code> e <code>ui_load()</code> leem idioma e interface salvos. Na primeira</li>
+<p>   abertura, a tela pede idioma e depois interface simples ou avançada.</p>
+<li><code>botoes_load()</code> aplica o mapa de botões do modelo ou o salvo em</li>
+<p>   <code>botoes.txt</code>; <code>detect_device()</code> identifica aparelho, SoC e OS somente</p>
+<p>   lendo arquivos do sistema.</p>
+<li><code>video_init()</code> abre a janela 640x480; <code>gl_resolve()</code> resolve GLES2;</li>
+<p>   a logo é carregada por <code>yuki_png_load_rgba()</code>.</p>
+<li><code>input_init()</code> abre os dispositivos evdev. A música do menu inicia se a</li>
+<p>   preferência estiver ligada.</p>
+<li>O laço principal desenha com <code>draw()</code>, lê botões com <code>input_poll()</code> e</li>
+<p>   despacha ações por <code>activate()</code> ou <code>simple_activate_sel()</code>.</p>
+<li>Ao sair, <code>safe_exit_cleanup()</code> limpa a tela, fecha vídeo e música e grava</li>
+<p>    o relatório de saída. Nenhum ajuste é restaurado ao sair: o boost fica</p>
+<p>    ligado para o jogo. Só DESLIGAR BOOSTER ou reiniciar volta ao normal.</p>
+</ul>
+<p>Argumentos de linha de comando usados em teste e manutenção:</p>
+<p><code>--headless</code>, <code>--frames N</code>, <code>--screenshot arquivo</code>, <code>--bench</code>,</p>
+<p><code>--bench-medio</code>, <code>--bench-pesado</code>, <code>--bench-diablo</code> e</p>
+<p><code>--apply &lt;ação&gt;</code>. A lista de ações está no despacho dentro de <code>main()</code>.</p>
+<h2>Interface e idiomas</h2>
+<ul>
+<li>Texto é desenhado com fonte bitmap própria e suporte UTF-8</li>
+<p>  (<code>utf8_next</code>, <code>utf8_count</code>, <code>draw_text</code>), incluindo acentos e cirílico.</p>
+<li><code>T(pt, en, es, ru)</code> seleciona o texto pelo idioma atual. Idiomas:</li>
+<p>  português do Brasil, inglês, espanhol e russo, salvos em <code>idioma.txt</code>.</p>
+<li>Interface simples ou avançada é salva em <code>interface.txt</code>. As duas leem e</li>
+<p>  escrevem o mesmo estado; não existe perfil duplicado.</p>
+<li>Páginas do modo avançado: segura, média, perigosa, Diablo e configuração.</li>
+<p>  Direcional esquerda/direita gira as páginas com animação de cubo</p>
+<p>  (<code>page_move</code>, <code>draw_menu_page</code>). Não usa L1/R1 para trocar página.</p>
+<li><code>explain_lines()</code> monta a explicação de cada item: o que faz, o que pode</li>
+<p>  melhorar, o que não melhora, ganho estimado e risco quando a área exige.</p>
+<p>  Itens seguros e de configuração não mostram mensagem de risco.</p>
+<li><code>draw_animated_bg()</code> desenha fundo animado por área; Diablo usa preto e</li>
+<p>  vermelho com brasas. A animação pode ser desligada na configuração.</p>
+<li><code>draw_logo_small()</code> mantém a logo YUKI BITS visível sem cobrir textos.</li>
+</ul>
+<h2>Detecção de aparelho e OS</h2>
+<p><code>detect_device()</code> lê, sem escrever nada:</p>
+<ul>
+<li><code>/proc/device-tree/model</code> e <code>compatible</code>;</li>
+<li><code>/proc/cpuinfo</code>, <code>/proc/meminfo</code> e versão do kernel;</li>
+<li>arquivos de identificação da OS e nome do host;</li>
+<li>tabela real de frequências de CPU e GPU.</li>
+</ul>
+<p>O resultado classifica família, SoC, OS e confiança da detecção, e aparece no</p>
+<p>log, no status e no relatório. Ajuste só é oferecido quando o arquivo do</p>
+<p>kernel existe; ausência vira item indisponível, nunca ligado falso.</p>
+<h2>Estado, aplicação e restauração</h2>
+<p>O coração dos ajustes é um conjunto pequeno de funções:</p>
+<ul>
+<li><code>readf()</code> lê arquivo de sysfs/proc e remove espaços finais.</li>
+<li><code>write_direct()</code> escreve direto; <code>writef()</code> tenta direto e, se falhar,</li>
+<p>  tenta <code>sudo -n</code> sem senha só para aquela escrita.</p>
+<li><code>apply_one_ex()</code> salva o valor original antes da primeira escrita, escreve,</li>
+<p>  relê e confirma. Se o valor já era o desejado, registra como já otimizado</p>
+<p>  e não cria estado fantasma.</p>
+<li><code>apply_prefixed()</code> guarda o estado com prefixo de grupo, por exemplo</li>
+<p>  <code>cpu:</code>, <code>gpu:</code>, <code>mem:</code>, <code>io:</code>, <code>cpumax:</code> e <code>rede:</code>.</p>
+<li><code>state_save()</code>, <code>state_lookup()</code>, <code>state_remove()</code>, <code>group_on()</code> e</li>
+<p>  <code>state_any()</code> mantêm <code>boost-estado.txt</code> no formato caminho, tabulação e</p>
+<p>  valor original.</p>
+<li><code>restore_group()</code> devolve os valores originais de um grupo, para daemons</li>
+<p>  ligados por ele e remove as linhas restauradas.</p>
+<li><code>restore_cpumax()</code> e <code>restore_gpumax()</code> restauram teto e piso de frequência</li>
+<p>  em ordem segura.</p>
+<li><code>do_restore()</code> é o DESLIGAR BOOSTER: restaura todos os grupos, para os</li>
+<p>  daemons, apaga o estado e registra o resultado. Fica só na configuração</p>
+<p>  do app e no botão equivalente do modo simples.</p>
+<li><code>entry_applied()</code> e <code>reconcile_state()</code> conferem se o estado salvo ainda</li>
+<p>  corresponde ao sistema real, inclusive após reiniciar.</p>
+</ul>
+<p>Regra central: o app só desfaz o que ele mesmo alterou. Se o sistema ou o</p>
+<p>jogo já tinha o ajuste otimizado, DESLIGAR BOOSTER não desfaz ajuste alheio.</p>
+<h2>Ajustes por área</h2>
+<h3>CPU</h3>
+<ul>
+<li><code>cpu_one_dir()</code> e <code>for_each_cpufreq()</code> percorrem os núcleos com cpufreq.</li>
+<li><code>do_cpu()</code> usa governor <code>performance</code> respeitando o teto atual do sistema.</li>
+<li><code>cpumax_one_dir()</code> e <code>do_cpumax()</code> liberam piso e teto somente até o maior</li>
+<p>  passo já listado na tabela do sistema. Nunca inventam frequência.</p>
+<li><code>do_cpu_nodorme()</code> reduz estados de espera onde o kernel expõe controle.</li>
+<li><code>do_irq()</code> move IRQ de SD, rede e USB para o último núcleo, deixando os</li>
+<p>  demais para o jogo.</p>
+</ul>
+<h3>GPU e barramento</h3>
+<ul>
+<li><code>gpu_one_dir()</code> e <code>do_gpu()</code> ajustam governor devfreq e histerese</li>
+<p>  (<code>target_load</code>, <code>downdifferential</code>) quando os arquivos existem.</p>
+<li><code>gpumax_one_dir()</code> e <code>do_gpumax()</code> liberam o teto devfreq até o maior passo</li>
+<p>  da tabela.</p>
+<li><code>gpulock_one_dir()</code> e <code>do_gpulock()</code> seguram a GPU no máximo atual.</li>
+<li>Se a GPU já está no máximo, o relatório diz sem alteração. Ganho zero por</li>
+<p>  já estar no teto é registrado como zero.</p>
+</ul>
+<h3>Memória</h3>
+<ul>
+<li><code>meminfo_kb()</code>, <code>memavail_kb()</code>, <code>has_zram()</code>, <code>psi_mem_avg10()</code> e</li>
+<p>  <code>swap_used_pct()</code> leem RAM, zram, swap e pressão de memória.</p>
+<li><code>smart_swappiness()</code> escolhe swappiness conforme RAM livre, presença de</li>
+<p>  zram e swap usado, evitando empurrar demais para swap em jogo pesado.</p>
+<li><code>do_mem()</code> aplica swappiness adaptativo, pressão de cache, page-cluster,</li>
+<p>  marca d&#x27;água, <code>max_map_count</code> e compactação conforme disponibilidade.</p>
+<li>Cache só é limpo sob pressão real e com <code>drop_caches=2</code> no caminho</li>
+<p>  automático. Não há limpeza periódica bruta.</p>
+<li><code>do_zram_extra()</code> ajusta somente zram existente. Não cria nem redimensiona</li>
+<p>  dispositivo zram.</p>
+</ul>
+<h3>Cartão SD e entrada/saída</h3>
+<ul>
+<li><code>sd_read_benchmark()</code> mede leitura somente lendo arquivo existente, sem</li>
+<p>  criar arquivo de teste. O valor pode vir do cache e o relatório avisa.</p>
+<li><code>smart_readahead_kb()</code> escolhe readahead conforme a leitura medida.</li>
+<li><code>apply_scheduler()</code> e <code>do_io()</code> ajustam scheduler, readahead, writeback e</li>
+<p>  fila onde o kernel expõe os arquivos.</p>
+<li><code>do_fstrim()</code> chama fstrim manual quando disponível.</li>
+<li><code>do_teste_sd()</code> é o detector de SD/RAM somente leitura.</li>
+</ul>
+<h3>Serviços, rede, brilho e resposta</h3>
+<ul>
+<li><code>service_is_active()</code>, <code>service_set()</code> e <code>do_services_generic()</code> tratam</li>
+<p>  serviços conhecidos. Modo jogo prefere <code>systemctl stop</code>; o extra só para</p>
+<p>  unidade conhecida e ativa via gerenciador de serviços.</p>
+<li>Syncthing e o menu do sistema nunca são pausados. O modo jogo extra não usa</li>
+<p>  SIGSTOP.</p>
+<li><code>do_rede()</code> é o modo avião via rfkill. Como alguns sistemas restauram o</li>
+<p>  bloqueio no boot, a abertura seguinte desbloqueia e documenta a exceção.</p>
+<li><code>do_brilho()</code> ajusta backlight quando exposto.</li>
+<li><code>do_resposta()</code> aplica ajustes de resposta de tela, som e controle onde há</li>
+<p>  arquivo conhecido, sem forçar vsync desconhecido.</p>
+<li><code>do_audiobuf()</code> reduz buffer de áudio da sessão quando suportado.</li>
+<li><code>do_extras()</code> reúne extras leves globais, como LED, onde o sistema expõe.</li>
+</ul>
+<h3>Perfil de jogo e RAM automática</h3>
+<ul>
+<li><code>daemon_start()</code> inicia daemon leve sem duplicar processo, com pidfile e</li>
+<p>  log próprio.</p>
+<li><code>ram_daemon_main()</code> confere pressão de memória em intervalos, compacta com</li>
+<p>  espera entre ações e só limpa cache sob pressão confirmada. Nunca mata</p>
+<p>  processo e nunca pausa serviço de sincronização ou menu.</p>
+<li><code>perfil_daemon_main()</code> observa processo conhecido de jogo/emulador e aplica</li>
+<p>  prioridade moderada, afinidade de núcleos e prioridade de entrada/saída.</p>
+<p>  Também aquece cache do executável somente com leitura antecipada</p>
+<p>  (<code>posix_fadvise</code>), sem escrever no cartão.</p>
+<li><code>perfil_nice_for()</code> limita a prioridade por tipo de processo;</li>
+<p>  <code>perfil_affinity_needed()</code> evita reaplicar afinidade já correta.</p>
+<li><code>do_prioridade()</code> é a aplicação manual equivalente para processo já aberto.</li>
+</ul>
+<h2>Itens embutidos CPU/GPU/memória/SD</h2>
+<p>A tabela <code>g_novos</code> contém 111 itens embutidos, cada um com número, categoria,</p>
+<p>nome, nível do modo, ganho estimado, caminho do kernel e valor desejado.</p>
+<p><code>novo_apply_one()</code> trata cada item assim:</p>
+<ul>
+<li>Se o caminho não existe, registra indisponível.</li>
+<li>Se é item somente leitura, lê e registra sem escrever.</li>
+<li>Se já está no valor desejado, registra já otimizado.</li>
+<li>Caso contrário salva o original, escreve, relê e confirma.</li>
+</ul>
+<p><code>novos_apply_level()</code> aplica os itens do nível em sequência, um por vez, com</p>
+<p>pausa curta e conferência de temperatura. Itens que dependem de variável de</p>
+<p>ambiente do emulador, processo do jogo, montagem do cartão ou cgroup ficam</p>
+<p>indisponíveis quando não há nó seguro conhecido. A lista pública completa</p>
+<p>está em <a href="../docs/funcoes.md">funcoes.md</a>.</p>
+<h2>Modos</h2>
+<p><code>do_preset(level)</code> monta os modos em escadinha:</p>
+<table><thead><tr><th>Nível</th><th>Modo</th><th>Conteúdo</th></tr></thead><tbody>
+<tr><td>0</td><td>Leve</td><td>CPU, GPU, memória, RAM automática, SD/IO, resposta, modo jogo, detector SD/RAM, aviso de temperatura e itens novos do nível leve.</td></tr>
+<tr><td>1</td><td>Médio</td><td>Tudo do leve mais perfil global, IRQ, modo jogo extra e itens novos do nível médio.</td></tr>
+<tr><td>2</td><td>Pesado</td><td>Tudo do médio mais desbloquear CPU/GPU até o maior passo da tabela, GPU travada, CPU sem dormir e itens novos do nível pesado.</td></tr>
+<tr><td>3</td><td>Diablo</td><td>Tudo do pesado mais áudio buffer menor, modo avião, brilho, extras, zram extra, cache shader/temp, fstrim e itens novos do nível Diablo.</td></tr>
+</tbody></table>
+<p><code>preset_apply()</code> aplica passo a passo, registra aplicado, já ligado e</p>
+<p>indisponível, para a sequência se item crítico falhar ou se a temperatura</p>
+<p>passar da trava e nunca aplica a mesma coisa duas vezes. Não existe botão de</p>
+<p>ativar tudo.</p>
+<p><code>lock_check()</code> é a trava contra excesso: limita itens médios e perigosos</p>
+<p>simultâneos fora dos modos, bloqueia combinações conflitantes e exige sair e</p>
+<p>testar antes de empilhar outro item pesado na mesma abertura.</p>
+<p>No modo simples, <code>simple_activate_mode()</code> liga o modo escolhido pela mesma</p>
+<p>escadinha. Apertar o modo já ligado desliga; apertar modo menor restaura e</p>
+<p>aplica só o escolhido; apertar modo maior sobe pulando grupos já ligados.</p>
+<p>Pesado e Diablo pedem confirmação com aviso.</p>
+<h2>Teste FPS</h2>
+<p><code>run_bench_mode()</code> roda um teste focado por modo: leve, médio, pesado ou</p>
+<p>Diablo. Não há teste normal/bruto duplicado.</p>
+<ul>
+<li><code>bench_phase()</code> mede a cena própria do app e registra tempo de quadro.</li>
+<li>Antes da fase de teste, restaura o estado; depois aplica somente o modo.</li>
+<li><code>bench_thermal_limit()</code> define a trava térmica de 75 °C. Passou da trava,</li>
+<p>  a fase aborta e os itens pesados do teste são restaurados.</p>
+<li>Ao terminar, restaura os pesados do teste e deixa o conjunto seguro.</li>
+<li><code>write_bench_report()</code> grava FPS antes/depois, ganho percentual, CPU, GPU,</li>
+<p>  temperatura, RAM, variação de quadros e itens aplicados, já otimizados e</p>
+<p>  indisponíveis.</p>
+</ul>
+<p>O teste mede a cena do app, não um jogo específico. Ganho medido, ganho</p>
+<p>estimado e ganho zero por já estar no teto são separados no relatório.</p>
+<h2>Música do menu</h2>
+<ul>
+<li><code>music_on_pref()</code>, <code>music_set_pref()</code>, <code>music_volume()</code> e</li>
+<p>  <code>music_set_volume()</code> guardam preferência e volume. O padrão é 50%.</p>
+<li><code>music_load_custom()</code> carrega <code>musica.wav</code> quando o arquivo existe no</li>
+<p>  pacote; sem arquivo, toca a música original embutida.</p>
+<li><code>music_callback()</code> mistura o áudio em tempo real com limite suave</li>
+<p>  (<code>music_soft_clamp</code>) para não estourar.</p>
+<li><code>music_start()</code>, <code>music_pause()</code> e <code>music_stop()</code> controlam o ciclo de vida.</li>
+</ul>
+<p>Pacote público não contém arquivo de música pessoal. Qualquer faixa pessoal</p>
+<p>fica fora do repositório e dos releases públicos.</p>
+<h2>Entrada de botões</h2>
+<ul>
+<li><code>input_init()</code> abre dispositivos evdev e registra nome e caminho no log.</li>
+<li><code>input_poll_raw()</code> lê código bruto; <code>input_poll()</code> traduz para ação.</li>
+<li>Modelos com A/B invertidos são tratados por mapa de modelo e por calibração</li>
+<p>  salva em <code>botoes.txt</code> (<code>botoes_load</code>, <code>botoes_save</code>).</p>
+<li>Fechamento por botão invertido não é tratado como falha do app: o log guarda</li>
+<p>  código bruto e ação tomada.</p>
+</ul>
+<h2>Logs e relatórios</h2>
+<p>Arquivos na pasta <code>boostports/</code> do cartão:</p>
+<table><thead><tr><th>Arquivo</th><th>Conteúdo</th></tr></thead><tbody>
+<tr><td><code>boost.log</code></td><td>Log detalhado com rotação acima de 512 KB para <code>boost.log.old</code>.</td></tr>
+<tr><td><code>RELATORIO.txt</code></td><td>Antes/depois de cada ação, resultado e itens mantidos ao sair.</td></tr>
+<tr><td><code>boost-estado.txt</code></td><td>Valores originais salvos para restauração.</td></tr>
+<tr><td><code>boost-boot.txt</code></td><td>Marcador de boot para reconciliar estado após reiniciar.</td></tr>
+<tr><td><code>boost-ram.log</code></td><td>Ações da RAM automática.</td></tr>
+<tr><td><code>boost-perfil.log</code></td><td>Ações do perfil global.</td></tr>
+<tr><td><code>idioma.txt</code></td><td>Idioma escolhido.</td></tr>
+<tr><td><code>interface.txt</code></td><td>Interface simples ou avançada.</td></tr>
+<tr><td><code>botoes.txt</code></td><td>Calibração de botões quando feita.</td></tr>
+<tr><td><code>musica.txt</code>, <code>volume.txt</code></td><td>Preferência e volume da música do menu.</td></tr>
+</tbody></table>
+<p><code>logmsg()</code> grava com descarga imediata para o log sobreviver a travamento.</p>
+<p><code>log_signal()</code> registra sinal recebido. <code>snapshot()</code> coleta CPU, GPU, memória,</p>
+<p>SD, temperatura e serviços; <code>write_report()</code> compara antes e depois;</p>
+<p><code>monitor_log()</code> e <code>do_monitor_live()</code> geram amostras de monitoramento.</p>
+<h2>Decisões de segurança</h2>
+<ul>
+<li>Detecção de aparelho, SoC e OS é somente leitura.</li>
+<li>Frequência nunca passa do maior passo já listado na tabela do sistema.</li>
+<li>Voltagem, DTB, kernel, boot e overclock acima da tabela não são aplicados;</li>
+<p>  aparecem só como itens bloqueados explicativos.</p>
+<li>Nenhum <code>gamelist.xml</code> é enviado nem reescrito pelo launcher ou pelo app.</li>
+<li>Syncthing e menu do sistema nunca são pausados.</li>
+<li>Modo jogo extra não usa SIGSTOP e só para serviço conhecido ativo pelo</li>
+<p>  gerenciador de serviços. Sem serviço ativo, diz indisponível.</p>
+<li>Ajustes ficam ligados ao sair para beneficiar o jogo. DESLIGAR BOOSTER na</li>
+<p>  configuração ou reiniciar é o caminho de volta.</p>
+<li>Escrita que falha não vira ligado falso. Item sem nó do kernel é</li>
+<p>  indisponível. Ajuste já otimizado não cria estado fantasma.</p>
+<li>Trava térmica de 75 °C nos testes FPS e na sequência dos modos. O app nunca</li>
+<p>  sobe limite térmico do sistema.</p>
+<li>Log tem rotação. Uso de <code>sudo -n</code> é declarado: só quando a escrita direta</li>
+<p>  falha, sem senha e só para escrever o ajuste.</p>
+</ul>
+<h2>Limites</h2>
+<ul>
+<li>Nem todo kernel expõe todos os arquivos. Em aparelhos diferentes, parte dos</li>
+<p>  111 itens embutidos fica indisponível ou somente leitura.</p>
+<li>Ganho pode ser zero quando CPU/GPU já estão no teto, quando o jogo já se</li>
+<p>  otimiza sozinho ou quando o gargalo é memória, cartão ou o próprio jogo.</p>
+<li>Modo Diablo esquenta mais e gasta mais bateria. É o último teste, curto e</li>
+<p>  com atenção à temperatura.</p>
+<li>Ajustes são temporários e somem ao reiniciar, com a exceção conhecida do</li>
+<p>  rfkill em alguns sistemas, tratada na abertura seguinte.</p>
+<li>O app não promete FPS fixo. Ele remove gargalos conhecidos, evita reaplicar</li>
+<p>  ajuste por cima e mede o resultado no aparelho.</p>
+</ul>
+<h2>Compilar e recriar o pacote</h2>
+<p>Requer <code>zig cc</code>. Build público ARM64 com glibc 2.17:</p>
+<pre><code>
+zig cc -target aarch64-linux-gnu.2.17 -O2 -Wall -Wextra -std=gnu11 -s \
+  -o boostports src/main.c src/video.c src/intro.c -ldl -lpthread -lm
+</code></pre>
+<p>Estrutura do pacote para a pasta <code>ports</code>:</p>
+<pre><code>
+Boost Ports.sh
+boostports/
+  boostports
+  logo.png
+  LEIA-ME.txt
+  CREDITOS.txt
+images/
+  Boost Ports-image.png
+  Boost Ports-thumb.png
+</code></pre>
+<p>Não incluir <code>gamelist.xml</code>. Não incluir arquivo de música pessoal em pacote</p>
+<p>público. Antes de publicar, conferir nome da versão no menu, no log, no</p>
+<p>relatório, no LEIA-ME e no nome do zip.</p>
+<h2>Mapa rápido de funções</h2>
+<table><thead><tr><th>Área</th><th>Funções principais</th></tr></thead><tbody>
+<tr><td>Inicialização</td><td><code>main</code>, <code>log_init</code>, <code>reconcile_state</code>, <code>lang_load</code>, <code>ui_load</code>, <code>botoes_load</code>, <code>detect_device</code></td></tr>
+<tr><td>Vídeo e desenho</td><td><code>video_init</code>, <code>video_gl_proc</code>, <code>video_swap</code>, <code>gl_resolve</code>, <code>make_program</code>, <code>draw_quad</code>, <code>draw_text</code>, <code>draw</code>, <code>draw_menu_page</code></td></tr>
+<tr><td>Intro e logo</td><td><code>intro_show</code>, <code>yuki_png_load_rgba</code>, <code>draw_logo_small</code></td></tr>
+<tr><td>Estado</td><td><code>apply_one_ex</code>, <code>apply_prefixed</code>, <code>state_save</code>, <code>state_lookup</code>, <code>group_on</code>, <code>restore_group</code>, <code>do_restore</code></td></tr>
+<tr><td>CPU/GPU</td><td><code>do_cpu</code>, <code>do_cpumax</code>, <code>do_gpu</code>, <code>do_gpumax</code>, <code>do_gpulock</code>, <code>do_cpu_nodorme</code>, <code>do_irq</code></td></tr>
+<tr><td>Memória/SD</td><td><code>do_mem</code>, <code>smart_swappiness</code>, <code>do_io</code>, <code>sd_read_benchmark</code>, <code>do_zram_extra</code>, <code>do_fstrim</code>, <code>do_teste_sd</code></td></tr>
+<tr><td>Serviços/rede</td><td><code>do_jogo</code>, <code>do_jogo_extra</code>, <code>do_rede</code>, <code>do_brilho</code>, <code>do_resposta</code>, <code>do_audiobuf</code>, <code>do_extras</code></td></tr>
+<tr><td>Daemons</td><td><code>daemon_start</code>, <code>ram_daemon_main</code>, <code>perfil_daemon_main</code>, <code>do_ram_auto</code>, <code>do_perfil</code>, <code>do_prioridade</code></td></tr>
+<tr><td>Modos</td><td><code>do_preset</code>, <code>preset_apply</code>, <code>novos_apply_level</code>, <code>novo_apply_one</code>, <code>lock_check</code>, <code>simple_activate_mode</code></td></tr>
+<tr><td>Teste FPS</td><td><code>run_bench_mode</code>, <code>bench_phase</code>, <code>bench_thermal_limit</code>, <code>write_bench_report</code></td></tr>
+<tr><td>Relatórios</td><td><code>snapshot</code>, <code>write_report</code>, <code>monitor_log</code>, <code>do_monitor_live</code>, <code>safe_exit_cleanup</code></td></tr>
+<tr><td>Música</td><td><code>music_start</code>, <code>music_callback</code>, <code>music_load_custom</code>, <code>music_set_volume</code>, <code>do_music_toggle</code></td></tr>
+<tr><td>Entrada</td><td><code>input_init</code>, <code>input_poll_raw</code>, <code>input_poll</code>, <code>botoes_load</code>, <code>botoes_save</code></td></tr>
+</tbody></table>
+<h2>Créditos</h2>
+<ul>
+<li>YUKI BITS — idealizador e criador do projeto.</li>
+<li>Ferramentas: SDL2, OpenGL ES 2.0 e zig cc.</li>
+</ul>
+</main></body></html>
