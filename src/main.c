@@ -19,6 +19,7 @@
 #include <signal.h>
 #include <sys/utsname.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <sched.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
@@ -686,15 +687,32 @@ static int write_direct(const char*path,const char*val){
 static int writef(const char*path,const char*val){
  if(write_direct(path,val))return 1;
  if(g_root[0])return 0;
- char cmd[1600];
-
- snprintf(cmd,sizeof cmd,"printf '%%s\\n' '%s' | sudo -n tee '%s' >/dev/null 2>&1",val,path);
- {char m[900];snprintf(m,sizeof m,"escrita direta falhou (%s); tentando sudo tee em %s",g_last_err,path);logmsg(m);}
- {int rc=system(cmd);char m[300];snprintf(m,sizeof m,"sudo tee retornou %d",rc);logmsg(m);if(rc==0)return 1;}
- snprintf(cmd,sizeof cmd,"sudo -n sh -c \"printf '%%s\\\\n' '%s' > '%s'\" >/dev/null 2>&1",val,path);
- if(system(cmd)==0)return 1;
- char e[220];snprintf(e,sizeof e,"%.180s; sudo tambem falhou (uid=%d)",g_last_err,(int)getuid());
- snprintf(g_last_err,sizeof g_last_err,"%s",e);
+ {char m[900];snprintf(m,sizeof m,"escrita direta falhou (%s); tentando sudo tee sem shell em %s",g_last_err,path);logmsg(m);}
+ int pfd[2];
+ if(pipe(pfd)!=0){snprintf(g_last_err,sizeof g_last_err,"pipe: %s",strerror(errno));return 0;}
+ pid_t pid=fork();
+ if(pid<0){int e=errno;close(pfd[0]);close(pfd[1]);snprintf(g_last_err,sizeof g_last_err,"fork: %s",strerror(e));return 0;}
+ if(pid==0){
+  close(pfd[1]);
+  if(dup2(pfd[0],STDIN_FILENO)<0)_exit(126);
+  close(pfd[0]);
+  int nullfd=open("/dev/null",O_WRONLY);
+  if(nullfd>=0){dup2(nullfd,STDOUT_FILENO);dup2(nullfd,STDERR_FILENO);if(nullfd>STDERR_FILENO)close(nullfd);}
+  execlp("sudo","sudo","-n","tee",path,(char*)NULL);
+  _exit(127);
+ }
+ close(pfd[0]);
+ struct sigaction ign,old;
+ memset(&ign,0,sizeof ign);ign.sa_handler=SIG_IGN;sigemptyset(&ign.sa_mask);
+ sigaction(SIGPIPE,&ign,&old);
+ char buf[300];int len=snprintf(buf,sizeof buf,"%s\\n",val);
+ int sent=0;
+ while(sent<len){ssize_t n=write(pfd[1],buf+sent,(size_t)(len-sent));if(n<0&&errno==EINTR)continue;if(n<=0)break;sent+=(int)n;}
+ close(pfd[1]);
+ int status=0;while(waitpid(pid,&status,0)<0){if(errno==EINTR)continue;status=-1;break;}
+ sigaction(SIGPIPE,&old,NULL);
+ if(sent==len&&status>=0&&WIFEXITED(status)&&WEXITSTATUS(status)==0)return 1;
+ snprintf(g_last_err,sizeof g_last_err,"sudo -n tee falhou ou gravacao incompleta (uid=%d)",(int)getuid());
  return 0;
 }
 static void state_path(char*p,size_t n){snprintf(p,n,"%s/boost-estado.txt",g_data_dir);}
