@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a problem with Booster Ports / Emuladores
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and OS
+      description: Model, OS (Knulli/muOS/ArkOS/dArkOS), and OS version if known
+      placeholder: e.g. RG35XX-Plus / Knulli 2024-xx
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: v1.0 or Beta 1
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste relevant parts or attach boostports/boost.log and boostports/RELATORIO.txt
+    validations:
+      required: false

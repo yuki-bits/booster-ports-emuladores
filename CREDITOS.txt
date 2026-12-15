@@ -1,0 +1,3 @@
+Booster Ports / Emuladores
+Idealizador e criador do projeto: YUKI BITS
+Ferramentas: SDL2, OpenGL ES 2.0, zig cc (glibc 2.17)
